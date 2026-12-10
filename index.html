@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="hy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bomb Food Երևան — շաուրմա, պիցցա, խաչապուրի, առաքում | Шаурма Ереван</title>
+  <link rel="canonical" href="https://bombfood-yerevan.netlify.app/">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Bomb Food — արագ և համեղ սննդի կետ Երևանում։ Պիցցա, շաուրմա, խաչապուրի, լահմաջո, խորոված։ Դավիթ Բեկի 40/2 · 10:00–23:00 · 044 855 855 · Առաքում">
+  <meta name="theme-color" content="#0b0b0b">
+  <!-- "add to home screen" app icon -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bomb Food">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta property="og:title" content="Bomb Food — Fast Food | Yerevan">
+  <meta property="og:description" content="Ոչ թե պարզապես ուտեստ, այլ համի պայթյուն 💥 Պիցցա, շաուրմա, խաչապուրի, լահմաջո։ Առաքում Երևանում։">
+  <meta property="og:image" content="https://bombfood-yerevan.netlify.app/images/logo-sign.jpg">
+  <meta property="og:url" content="https://bombfood-yerevan.netlify.app/">
+  <meta property="og:type" content="restaurant">
+  <!-- tells Google this is a restaurant: name, address, phone, hours -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FastFoodRestaurant",
+    "name": "Bomb Food",
+    "url": "https://bombfood-yerevan.netlify.app/",
+    "image": "https://bombfood-yerevan.netlify.app/images/logo-sign.jpg",
+    "telephone": "+37444855855",
+    "servesCuisine": ["Shawarma", "Pizza", "Khachapuri", "Lahmajo", "Khorovats"],
+    "address": { "@type": "PostalAddress", "streetAddress": "Davit Bek 40/2", "addressLocality": "Yerevan", "addressCountry": "AM" },
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "10:00", "closes": "23:00" }],
+    "sameAs": ["https://www.instagram.com/bombfood.am/"]
+  }
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e21f26'/%3E%3Cpath d='M14 36a18 18 0 0 1 36 0z' fill='%23111'/%3E%3Crect x='10' y='35' width='44' height='5' rx='2.5' fill='%23fff'/%3E%3Cpath d='M13 40h38q-2 14-19 14T13 40z' fill='%23fff'/%3E%3Crect x='18' y='44' width='28' height='3' rx='1.5' fill='%23e21f26'/%3E%3Cpath d='M32 18q2-8 10-9' stroke='%23111' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='8' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kaushan+Script&family=Noto+Sans+Armenian:wght@400;500;600;700;800;900&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Reusable logo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 200 200">
+      <rect width="200" height="200" rx="30" fill="#e21f26"/>
+      <text x="22" y="96" font-family="Unbounded, 'Arial Black', sans-serif" font-weight="900" font-size="74" fill="#111">B</text>
+      <rect x="129" y="38" width="14" height="10" rx="2" fill="#111"/>
+      <path d="M136 39c2-12 12-14 20-20" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M163 6l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#fff"/>
+      <path d="M103 80a33 33 0 0 1 66 0z" fill="#111"/>
+      <rect x="95" y="78" width="82" height="9" rx="4.5" fill="#fff"/>
+      <path d="M100 87h72q-3 28-36 29t-36-29z" fill="#fff"/>
+      <rect x="108" y="95" width="56" height="6" rx="3" fill="#e21f26"/>
+      <text x="22" y="160" font-family="Unbounded, 'Arial Black', sans-serif" font-weight="900" font-size="74" fill="#111" textLength="152" lengthAdjust="spacingAndGlyphs">MB</text>
+      <text x="104" y="190" text-anchor="middle" font-family="'Kaushan Script', cursive" font-size="34" fill="#fff">food</text>
+    </symbol>
+  </svg>
+
+  <!-- ================= HEADER ================= -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="brand" aria-label="Bomb Food">
+        <svg class="brand__logo"><use href="#logo"/></svg>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#menu" data-i18n="nav.menu">Մենյու</a>
+        <a href="#about" data-i18n="nav.about">Մեր մասին</a>
+        <a href="#delivery" data-i18n="nav.delivery">Առաքում</a>
+        <a href="#contacts" data-i18n="nav.contacts">Կոնտակտներ</a>
+      </nav>
+
+      <div class="header__actions">
+        <span class="status" id="status"><i></i><span></span></span>
+        <div class="lang" role="group" aria-label="Language">
+          <button data-lang="hy">ՀԱՅ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button>
+        </div>
+        <a class="icon-btn hide-sm" id="headerCall" aria-label="Call">
+          <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z"/></svg>
+        </a>
+        <button class="cart-btn" id="cartBtn" aria-label="Cart">
+          <svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.4 2H21l-2.2 8.3a2 2 0 0 1-1.9 1.5H8.1a2 2 0 0 1-2-1.6L3.4 2H1V0h3.9z" transform="translate(0 1)"/></svg>
+          <span class="cart-btn__count" id="cartCount">0</span>
+        </button>
+        <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <p class="kicker"><span class="spark">✦</span> <span data-i18n="hero.kicker">Արագ և համեղ սննդի կետ՝ Երևանում</span></p>
+          <h1 class="hero__title">
+            <span data-i18n="hero.title1">Համի</span>
+            <span class="red"><span data-i18n="hero.title2">պայթյուն</span><span class="boom">💥</span></span>
+          </h1>
+          <p class="hero__sub" data-i18n="hero.sub"></p>
+          <div class="hero__cta">
+            <a href="#menu" class="btn btn--red btn--lg" data-i18n="hero.order">Պատվիրել հիմա</a>
+            <a class="btn btn--ghost btn--lg" id="heroCall"><span data-i18n="hero.call">Զանգահարել</span> · <span class="js-phone"></span></a>
+          </div>
+          <ul class="hero__facts">
+            <li><b>10:00–23:00</b><span data-i18n="info.hours"></span></li>
+            <li><b>🛵</b><span data-i18n="info.delivery"></span></li>
+            <li><b>📍</b><span class="js-address"></span></li>
+          </ul>
+        </div>
+
+        <div class="hero__visual">
+          <div class="burst" aria-hidden="true"></div>
+          <button class="hero__plate hero__wheel" id="heroWheel" data-wheel-spin aria-label="Wheel of Fortune">
+            <div class="wheel" id="wheelSpin" data-wheel></div>
+            <div class="wheel__lights" data-lights aria-hidden="true"></div>
+            <span class="wheel__hub">💣</span>
+          </button>
+          <i class="hero__pointer" id="heroPointer" aria-hidden="true"></i>
+          <div class="wheel-pop" id="wheelPop" aria-hidden="true"></div>
+          <button class="wheel-tag" data-wheel-spin><span id="wheelTag"></span></button>
+          <!-- shawarma meat: first frame of Bomb Food's pinned Instagram reel (26 Nov 2026) -->
+          <figure class="hero__card hero__card--2"><img src="images/shawarma-meat.jpg" alt="Shawarma" style="object-position:50% 40%"></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MARQUEE ================= -->
+    <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+
+    <!-- ================= MENU ================= -->
+    <section class="section menu" id="menu">
+      <div class="container">
+        <div class="section__head">
+          <h2 class="section__title" data-i18n="menu.title">Մենյու</h2>
+          <p class="section__sub" data-i18n="menu.sub"></p>
+        </div>
+      </div>
+
+      <div class="menu__bar" id="menuBar">
+        <div class="container menu__bar-inner">
+          <div class="chips" id="chips"></div>
+          <label class="search">
+            <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"/></svg>
+            <input type="search" id="search" data-i18n-ph="menu.search" autocomplete="off">
+          </label>
+        </div>
+      </div>
+
+      <div class="container" id="repeatBox" hidden></div>
+      <div class="container" id="menuList"></div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section about" id="about">
+      <div class="container about__inner">
+        <div class="about__media">
+          <img src="images/signboard.jpg" alt="Bomb Food storefront" class="about__img about__img--a">
+          <img src="images/kebab.jpg" alt="Kebab" class="about__img about__img--b">
+          <span class="about__badge" data-i18n="about.badge"></span>
+        </div>
+        <div class="about__text">
+          <p class="kicker kicker--red" data-i18n="about.kicker">Մեր մասին</p>
+          <h2 class="section__title section__title--dark" data-i18n="about.title"></h2>
+          <p class="about__lead" data-i18n="about.text"></p>
+          <div class="features">
+            <div class="feature"><span>🍕</span><b data-i18n="about.f1t"></b><small data-i18n="about.f1d"></small></div>
+            <div class="feature"><span>🔥</span><b data-i18n="about.f2t"></b><small data-i18n="about.f2d"></small></div>
+            <div class="feature"><span>🛵</span><b data-i18n="about.f3t"></b><small data-i18n="about.f3d"></small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DELIVERY ================= -->
+    <section class="section delivery" id="delivery">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="delivery.kicker">Առաքում</p>
+          <h2 class="section__title" data-i18n="delivery.title"></h2>
+        </div>
+        <div class="steps">
+          <div class="step"><i>1</i><b data-i18n="delivery.s1t"></b><p data-i18n="delivery.s1d"></p></div>
+          <div class="step"><i>2</i><b data-i18n="delivery.s2t"></b><p data-i18n="delivery.s2d"></p></div>
+          <div class="step"><i>3</i><b data-i18n="delivery.s3t"></b><p data-i18n="delivery.s3d"></p></div>
+        </div>
+        <div class="delivery__terms" id="deliveryTerms"></div>
+        <div class="delivery__cta">
+          <a href="#menu" class="btn btn--red btn--lg" data-i18n="hero.order">Պատվիրել հիմա</a>
+          <a class="btn btn--ghost btn--lg" id="yandexBtn" target="_blank" rel="noopener" hidden>Yandex Eats ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GALLERY ================= -->
+    <section class="section gallery">
+      <div class="container">
+        <div class="section__head section__head--row">
+          <h2 class="section__title" data-i18n="gallery.title"></h2>
+          <a class="btn btn--ghost js-insta" target="_blank" rel="noopener">@bombfood.am ↗</a>
+        </div>
+        <div class="gallery__grid">
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/khachapuri.jpg" alt=""></a>
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/wraps.jpg" alt=""></a>
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/cheese-pizza.jpg" alt=""></a>
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/kebab.jpg" alt=""></a>
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/storefront.jpg" alt=""></a>
+          <a class="js-insta" target="_blank" rel="noopener"><img loading="lazy" src="images/logo-sign.jpg" alt=""></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACTS ================= -->
+    <section class="section contacts" id="contacts">
+      <div class="container contacts__inner">
+        <div class="contacts__info">
+          <h2 class="section__title" data-i18n="contacts.title">Կոնտակտներ</h2>
+          <dl>
+            <div><dt data-i18n="contacts.address"></dt><dd class="js-address"></dd></div>
+            <div><dt data-i18n="contacts.phone"></dt><dd><a class="js-tel js-phone"></a></dd></div>
+            <div><dt data-i18n="contacts.hours"></dt><dd data-i18n="contacts.hoursVal"></dd></div>
+            <div><dt>Instagram</dt><dd><a class="js-insta" target="_blank" rel="noopener">@bombfood.am</a></dd></div>
+          </dl>
+          <div class="contacts__btns">
+            <a class="btn btn--red js-tel"><span data-i18n="hero.call"></span></a>
+            <a class="btn btn--ghost" id="routeBtn" target="_blank" rel="noopener"><span data-i18n="contacts.route"></span> ↗</a>
+          </div>
+        </div>
+        <div class="contacts__map">
+          <iframe id="map" title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MADE BY ORBIT DIGITAL ================= -->
+    <section class="orbit">
+      <div class="container"><div class="orbit__inner">
+        <a class="orbit__logo" href="https://instagram.com/orbitdigital.am" target="_blank" rel="noopener" aria-label="Orbit Digital">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#orbitLogo"/></svg>
+        </a>
+        <div class="orbit__text">
+          <p class="orbit__kicker" data-i18n="orbit.kicker"></p>
+          <h3 class="orbit__title" data-i18n="orbit.title"></h3>
+          <p class="orbit__sub" data-i18n="orbit.text"></p>
+        </div>
+        <div class="orbit__btns">
+          <a class="orbit__btn orbit__btn--ig" href="https://instagram.com/orbitdigital.am" target="_blank" rel="noopener">
+            <span data-i18n="orbit.ig"></span> · @orbitdigital.am
+          </a>
+          <a class="orbit__btn" href="https://wa.me/37495063867" target="_blank" rel="noopener">WhatsApp · 095 063 867</a>
+        </div>
+      </div></div>
+    </section>
+  </main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="orbitLogo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#E8622C"/><g fill="none" transform="rotate(-25 50 50)"><circle cx="60" cy="50" r="18" stroke="#F3EEE4" stroke-width="7"/><circle cx="40" cy="50" r="18" stroke="#E8622C" stroke-width="12"/><circle cx="40" cy="50" r="18" stroke="#F3EEE4" stroke-width="7"/><path d="M56.87 67.73A18 18 0 0 1 44.41 59" stroke="#E8622C" stroke-width="12"/><path d="M56.87 67.73A18 18 0 0 1 44.41 59" stroke="#F3EEE4" stroke-width="7"/></g></symbol></svg>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <svg class="footer__logo"><use href="#logo"/></svg>
+      <p class="footer__slogan" data-i18n="footer.slogan"></p>
+      <p class="footer__meta"><span class="js-address"></span> · <a class="js-tel js-phone"></a> · 10:00–23:00</p>
+      <p class="footer__copy">© <span id="year"></span> Bomb Food. <span data-i18n="footer.rights"></span></p>
+      <p class="footer__credit">
+        <span data-i18n="footer.madeBy"></span>
+        <a class="footer__orbit" href="https://instagram.com/orbitdigital.am" target="_blank" rel="noopener">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#E8622C"/><g fill="none" transform="rotate(-25 50 50)"><circle cx="60" cy="50" r="18" stroke="#F3EEE4" stroke-width="7"/><circle cx="40" cy="50" r="18" stroke="#E8622C" stroke-width="12"/><circle cx="40" cy="50" r="18" stroke="#F3EEE4" stroke-width="7"/><path d="M56.87 67.73A18 18 0 0 1 44.41 59" stroke="#E8622C" stroke-width="12"/><path d="M56.87 67.73A18 18 0 0 1 44.41 59" stroke="#F3EEE4" stroke-width="7"/></g></svg>
+          <b>Orbit Digital</b> · @orbitdigital.am
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ================= MOBILE CART BAR ================= -->
+  <button class="cartbar" id="cartBar" hidden>
+    <span class="cartbar__count" id="cartBarCount">0</span>
+    <span data-i18n="cart.bar">Զամբյուղ</span>
+    <b id="cartBarTotal"></b>
+  </button>
+
+  <!-- ================= CART DRAWER ================= -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer__head">
+      <h3 data-i18n="cart.title">Զամբյուղ</h3>
+      <button class="link-btn" id="clearCart" data-i18n="cart.clear"></button>
+      <button class="x" data-close aria-label="Close">✕</button>
+    </div>
+    <div class="drawer__body" id="cartBody"></div>
+    <div class="drawer__foot" id="cartFoot"></div>
+  </aside>
+
+  <!-- ================= ITEM MODAL ================= -->
+  <div class="modal" id="itemModal" aria-hidden="true">
+    <div class="modal__box modal__box--item" id="itemBox"></div>
+  </div>
+
+  <!-- ================= CHECKOUT MODAL ================= -->
+  <div class="modal" id="checkoutModal" aria-hidden="true">
+    <div class="modal__box modal__box--checkout">
+      <button class="x" data-close aria-label="Close">✕</button>
+      <h3 class="modal__title" data-i18n="co.title"></h3>
+      <form id="checkoutForm" novalidate>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="type" value="delivery" checked><span data-i18n="co.delivery"></span></label>
+          <label><input type="radio" name="type" value="pickup"><span data-i18n="co.pickup"></span></label>
+        </div>
+        <p class="note note--warn" id="closedNote" hidden data-i18n="co.closed"></p>
+
+        <div class="grid2">
+          <div class="field"><label for="fName" data-i18n="co.name"></label><input id="fName" name="name" autocomplete="name" required><small></small></div>
+          <div class="field"><label for="fPhone" data-i18n="co.phone"></label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+374 __ ______" required><small></small></div>
+        </div>
+        <div class="field" id="addressField"><label for="fAddress" data-i18n="co.address"></label><input id="fAddress" name="address" autocomplete="street-address" data-i18n-ph="co.addressPh" required><small></small></div>
+        <p class="note" id="pickupNote" hidden></p>
+        <div class="field"><label for="fComment" data-i18n="co.comment"></label><textarea id="fComment" name="comment" rows="2" data-i18n-ph="co.commentPh"></textarea></div>
+
+        <div class="grid2">
+          <div class="field">
+            <label data-i18n="co.when"></label>
+            <div class="seg seg--sm">
+              <label><input type="radio" name="when" value="asap" checked><span data-i18n="co.asap"></span></label>
+              <label><input type="radio" name="when" value="later"><span data-i18n="co.later"></span></label>
+            </div>
+            <input type="time" id="fTime" name="time" min="10:00" max="22:30" step="900" hidden><small></small>
+          </div>
+          <div class="field">
+            <label data-i18n="co.payment"></label>
+            <div class="seg seg--sm">
+              <label><input type="radio" name="pay" value="cash" checked><span data-i18n="co.cash"></span></label>
+              <label><input type="radio" name="pay" value="card"><span data-i18n="co.card"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="co-summary">
+          <h4 data-i18n="co.summary"></h4>
+          <div id="coLines"></div>
+          <div id="coTotals"></div>
+        </div>
+        <button type="submit" class="btn btn--red btn--lg btn--block" id="placeBtn" data-i18n="co.place"></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SUCCESS MODAL ================= -->
+  <div class="modal" id="okModal" aria-hidden="true">
+    <div class="modal__box modal__box--ok">
+      <div class="ok__icon">💥</div>
+      <h3 class="modal__title" data-i18n="ok.title"></h3>
+      <p class="ok__num" id="okNum"></p>
+      <p data-i18n="ok.text"></p>
+      <p class="muted" id="okWaNote" data-i18n="ok.wa" hidden></p>
+      <div class="ok__btns">
+        <a class="btn btn--ghost" id="okWa" target="_blank" rel="noopener" hidden data-i18n="ok.sendWa"></a>
+        <a class="btn btn--ghost js-tel" data-i18n="ok.call"></a>
+        <button class="btn btn--red" data-close data-i18n="ok.close"></button>
+      </div>
+      <button type="button" class="install" id="installBtn" hidden>
+        <img src="images/icons/icon-192.png" alt="">
+        <span><b data-i18n="app.title"></b><small data-i18n="app.text"></small></span>
+      </button>
+      <a class="ok__orbit" href="https://instagram.com/orbitdigital.am" target="_blank" rel="noopener">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#orbitLogo"/></svg>
+        <span data-i18n="footer.madeBy"></span> <b>Orbit Digital</b>
+      </a>
+    </div>
+  </div>
+
+  <!-- ================= WHEEL OF FORTUNE ================= -->
+  <div class="modal" id="wheelModal" aria-hidden="true">
+    <div class="modal__box modal__box--wheel">
+      <button class="x" data-close aria-label="Close">✕</button>
+      <div class="wheel__party">🎉</div>
+      <h3 class="modal__title" data-i18n="wheel.congrats"></h3>
+      <div id="wheelInfo"></div>
+      <button class="btn btn--red btn--lg btn--block" id="spinBtn"></button>
+      <p class="wheel__terms" id="wheelTerms"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
