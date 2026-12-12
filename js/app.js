@@ -55,6 +55,7 @@
 
   const badge = (item) => (item.badge ? `<span class="badge badge--${item.badge}">${t("badge." + item.badge)}</span>` : "");
 
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ICON_PLUS = `<svg viewBox="0 0 24 24"><path d="M11 5h2v14h-2zM5 11h14v2H5z"/></svg>`;
 
   /* ---------------- open / closed ---------------- */
@@ -65,11 +66,12 @@
     const get = (type) => +parts.find((p) => p.type === type).value;
     return { h: get("hour"), m: get("minute") };
   }
+  const mins = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
   const isOpen = () => {
-    const { h } = yerevanNow();
-    return h >= CONFIG.openHour && h < CONFIG.closeHour;
+    const { h, m } = yerevanNow();
+    const now = h * 60 + m;
+    return now >= mins(CONFIG.openTime) && now < mins(CONFIG.closeTime);
   };
-  const hh = (h) => `${String(h).padStart(2, "0")}:00`;
 
   function renderStatus() {
     const el = $("#status");
@@ -77,8 +79,8 @@
     el.classList.toggle("is-open", open);
     el.classList.toggle("is-closed", !open);
     el.querySelector("span").textContent = open
-      ? `${t("status.open")} · ${t("status.closesAt", { t: hh(CONFIG.closeHour) })}`
-      : `${t("status.closed")} · ${t("status.opensAt", { t: hh(CONFIG.openHour) })}`;
+      ? `${t("status.open")} · ${t("status.closesAt", { t: CONFIG.closeTime })}`
+      : `${t("status.closed")} · ${t("status.opensAt", { t: CONFIG.openTime })}`;
   }
 
   /* ---------------- i18n ---------------- */
@@ -136,6 +138,18 @@
     }).join("");
   }
 
+  // highlight one chip without rebuilding the row (used while scrolling)
+  function setActiveChip(cat) {
+    if (state.cat === cat && $(".chip.is-active")?.dataset.cat === cat) return;
+    state.cat = cat;
+    $$(".chip").forEach((c) => c.classList.toggle("is-active", c.dataset.cat === cat));
+    const active = $(".chip.is-active");
+    if (active) {
+      const box = $("#chips");
+      box.scrollTo({ left: active.offsetLeft - box.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
+    }
+  }
+
   function matches(item, q) {
     if (!q) return true;
     const hay = [...Object.values(item.name), ...Object.values(item.desc)].join(" ").toLowerCase();
@@ -154,20 +168,44 @@
     return `<span class="price">${fmt(item.price)}</span>${control}`;
   }
 
+  const cardHTML = (item, n) => `
+    <article class="card" data-card="${item.id}" style="--i:${Math.min(n, 8)}">
+      <div class="card__media">${badge(item)}${media(item)}</div>
+      <div class="card__body">
+        <h4 class="card__name">${L(item.name)}</h4>
+        <p class="card__desc">${L(item.desc)}</p>
+        <div class="card__foot">${cardFoot(item)}</div>
+      </div>
+    </article>`;
+
+  /* The whole menu on one page: Hits first, then every category in order.
+     The chips jump to a section; while scrolling, the chip of the section on screen lights up. */
   function renderMenu() {
     const q = state.query.trim().toLowerCase();
-    const items = q ? MENU.filter((i) => matches(i, q)) : itemsOf(state.cat);
-    $("#menuList").innerHTML = items.length
-      ? `<div class="menu__grid">${items.map((item, n) => `
-          <article class="card" data-card="${item.id}" style="--i:${Math.min(n, 12)}">
-            <div class="card__media">${badge(item)}${media(item)}</div>
-            <div class="card__body">
-              <h4 class="card__name">${L(item.name)}</h4>
-              <p class="card__desc">${L(item.desc)}</p>
-              <div class="card__foot">${cardFoot(item)}</div>
-            </div>
-          </article>`).join("")}</div>`
-      : `<p class="menu__empty">🔍 ${t("menu.empty")}</p>`;
+    const list = $("#menuList");
+    if (q) {
+      const items = MENU.filter((i) => matches(i, q));
+      list.innerHTML = items.length
+        ? `<div class="menu__grid menu__grid--search">${items.map(cardHTML).join("")}</div>`
+        : `<p class="menu__empty">🔍 ${t("menu.empty")}</p>`;
+      return;
+    }
+    list.innerHTML = [POPULAR, ...CATEGORIES].map((c) => {
+      const items = itemsOf(c.id);
+      if (!items.length) return "";
+      const label = c.id === "popular" ? t("menu.popular") : L(c.name);
+      const fx = FX[c.id] || FX.default;
+      return `<section class="menu-cat${seenCats.has(c.id) ? " is-in" : ""}" id="cat-${c.id}" data-cat-sec="${c.id}">
+        <div class="food-fx" aria-hidden="true"></div>
+        <header class="menu-cat__head">
+          <span class="menu-cat__icon menu-cat__icon--${fx.idle}" aria-hidden="true">${c.icon}</span>
+          <h3 class="menu-cat__title">${label}</h3>
+          <em class="menu-cat__count">${items.length}</em>
+        </header>
+        <div class="menu__grid">${items.map(cardHTML).join("")}</div>
+      </section>`;
+    }).join("");
+    observeCats();
   }
 
   function refreshCardFoots() {
@@ -177,23 +215,174 @@
     });
   }
 
+  const barOffset = () => $(".header").offsetHeight + $("#menuBar").offsetHeight + 8;
+  let spyLockUntil = 0;
+  let jumpTarget = null;
+  let jumpTimer;
+
   function selectCat(cat) {
-    state.cat = cat;
+    const hadQuery = !!state.query;
     state.query = "";
     $("#search").value = "";
+    if (hadQuery) { renderMenu(); }
     renderChips();
-    renderMenu();
-    const active = $(".chip.is-active");
-    if (active) {
-      const box = $("#chips");
-      box.scrollTo({ left: active.offsetLeft - box.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
+    setActiveChip(cat);
+    const sec = $(`#cat-${cat}`);
+    if (!sec) return;
+    // while the page glides to the section, the chips and the other sections' animations stay quiet
+    jumpTarget = cat;
+    spyLockUntil = Date.now() + 2500;
+    const done = () => { spyLockUntil = 0; jumpTarget = null; spyCats(); };
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(done, 2500);
+    window.addEventListener("scrollend", () => { clearTimeout(jumpTimer); done(); }, { once: true });
+    window.scrollTo({ top: window.scrollY + sec.getBoundingClientRect().top - barOffset(), behavior: REDUCED ? "auto" : "smooth" });
+    foodBurst(sec, true);
+  }
+
+  // which section is under the sticky bar right now
+  function spyCats() {
+    if (state.query || Date.now() < spyLockUntil) return;
+    const line = barOffset() + 40;
+    let current = null;
+    for (const sec of $$("[data-cat-sec]")) {
+      if (sec.getBoundingClientRect().top <= line) current = sec.dataset.catSec; else break;
     }
-    // keep the top of the grid in view when switching from further down
-    const list = $("#menuList");
-    const offset = $(".header").offsetHeight + $("#menuBar").offsetHeight + 12;
-    if (list.getBoundingClientRect().top < offset) {
-      window.scrollTo({ top: window.scrollY + list.getBoundingClientRect().top - offset, behavior: "smooth" });
+    setActiveChip(current || "popular");
+  }
+
+  /* ---------------- food animations ----------------
+     Every time a category comes on screen (or its chip is tapped) its food plays across the section top:
+     pizzas roll and spin, shawarmas drop and bounce, fire and beer bubbles rise. */
+  const FX = {
+    popular:    { emo: ["🔥", "💥", "⭐"], move: "rise", idle: "flame" },
+    shawarma:   { emo: ["🌯"], move: "drop", idle: "wobble" },
+    combo:      { emo: ["💥", "🌯", "🍺", "🍢"], move: "boom", idle: "pulse" },
+    pizza:      { emo: ["🍕"], move: "roll", idle: "spin" },
+    lahmajo:    { emo: ["🫓"], move: "roll", idle: "spin" },
+    khachapuri: { emo: ["🥚", "🧀"], move: "drop", idle: "wobble" },
+    grill:      { emo: ["🔥", "🍖", "🥩"], move: "rise", idle: "flame" },
+    tonir:      { emo: ["🍗"], move: "drop", idle: "wobble" },
+    fish:       { emo: ["🐟", "🫧"], move: "swim", idle: "swim" },
+    sets:       { emo: ["🎉", "🍕", "🌯", "🍖"], move: "boom", idle: "pulse" },
+    snacks:     { emo: ["🍟"], move: "drop", idle: "wobble" },
+    hotdog:     { emo: ["🌭", "🍔"], move: "drop", idle: "wobble" },
+    salads:     { emo: ["🥗", "🥒", "🍅", "🥬"], move: "drop", idle: "wobble" },
+    sauces:     { emo: ["🥫", "🌶️"], move: "drop", idle: "wobble" },
+    drinks:     { emo: ["🍺", "🫧"], move: "rise", idle: "tilt" },
+    default:    { emo: ["🍽️"], move: "drop", idle: "wobble" },
+  };
+  const seenCats = new Set();
+  const lastBurst = {};
+  let catObserver = null;
+
+  function observeCats() {
+    if (!catObserver) {
+      catObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const sec = e.target;
+          seenCats.add(sec.dataset.catSec);
+          sec.classList.add("is-in");
+          if (!jumpTarget || jumpTarget === sec.dataset.catSec) foodBurst(sec);
+        });
+      }, { rootMargin: "-25% 0px -45% 0px" });
     }
+    catObserver.disconnect();
+    $$("[data-cat-sec]").forEach((sec) => catObserver.observe(sec));
+  }
+
+  function foodBurst(sec, force = false) {
+    if (REDUCED || !sec) return;
+    const id = sec.dataset.catSec;
+    const now = Date.now();
+    if (!force && now - (lastBurst[id] || 0) < 6000) return;
+    if (force && now - (lastBurst[id] || 0) < 1200) return;
+    lastBurst[id] = now;
+    const fx = FX[id] || FX.default;
+    const layer = sec.querySelector(".food-fx");
+    const W = layer.clientWidth;
+    const H = layer.clientHeight;
+    const n = W < 600 ? 7 : 12;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement("i");
+      el.textContent = fx.emo[i % fx.emo.length];
+      const size = rnd(26, W < 600 ? 44 : 60);
+      el.style.fontSize = size + "px";
+      layer.appendChild(el);
+      const delay = i * rnd(60, 120);
+      const x = rnd(0, W - size);
+      let frames;
+      let dur = rnd(1400, 2200);
+      switch (fx.move) {
+        case "roll": { // roll across the section, spinning like a wheel
+          const dir = i % 2 ? 1 : -1;
+          const y = rnd(0, H - size);
+          const from = dir > 0 ? -size - rnd(0, 200) : W + rnd(0, 200);
+          const to = dir > 0 ? W + size : -size * 2;
+          frames = [
+            { transform: `translate(${from}px, ${y}px) rotate(0deg) scale(.6)`, opacity: 0 },
+            { opacity: 1, offset: 0.12 },
+            { transform: `translate(${(from + to) / 2}px, ${y - 20}px) rotate(${dir * 540}deg) scale(1.1)`, offset: 0.5 },
+            { opacity: 1, offset: 0.88 },
+            { transform: `translate(${to}px, ${y}px) rotate(${dir * 1080}deg) scale(.7)`, opacity: 0 },
+          ];
+          dur = rnd(1800, 2600);
+          break;
+        }
+        case "rise": { // float up like flames / bubbles, wiggling
+          const sway = rnd(-40, 40);
+          frames = [
+            { transform: `translate(${x}px, ${H}px) scale(.4) rotate(0deg)`, opacity: 0 },
+            { transform: `translate(${x + sway}px, ${H * 0.55}px) scale(1.1) rotate(${sway / 3}deg)`, opacity: 1, offset: 0.35 },
+            { transform: `translate(${x - sway}px, ${H * 0.2}px) scale(1) rotate(${-sway / 3}deg)`, opacity: 1, offset: 0.7 },
+            { transform: `translate(${x}px, ${-size}px) scale(.6) rotate(0deg)`, opacity: 0 },
+          ];
+          break;
+        }
+        case "boom": { // burst out of the icon in every direction
+          const ang = rnd(-Math.PI * 0.95, -Math.PI * 0.05);
+          const dist = rnd(120, Math.max(200, W * 0.45));
+          const ox = 24;
+          const oy = H * 0.55;
+          frames = [
+            { transform: `translate(${ox}px, ${oy}px) scale(.2) rotate(0deg)`, opacity: 0 },
+            { transform: `translate(${ox + Math.cos(ang) * dist * 0.7}px, ${oy + Math.sin(ang) * dist * 0.5}px) scale(1.2) rotate(${rnd(-200, 200)}deg)`, opacity: 1, offset: 0.4 },
+            { transform: `translate(${ox + Math.abs(Math.cos(ang)) * dist * 1.6}px, ${H}px) scale(.8) rotate(${rnd(-400, 400)}deg)`, opacity: 0 },
+          ];
+          break;
+        }
+        case "swim": { // swim across in a wave
+          const y = rnd(0, H - size);
+          frames = [
+            { transform: `translate(${-size}px, ${y}px) scaleX(-1)`, opacity: 0 },
+            { transform: `translate(${W * 0.25}px, ${y - 18}px) scaleX(-1)`, opacity: 1, offset: 0.25 },
+            { transform: `translate(${W * 0.5}px, ${y + 18}px) scaleX(-1)`, offset: 0.5 },
+            { transform: `translate(${W * 0.75}px, ${y - 18}px) scaleX(-1)`, opacity: 1, offset: 0.75 },
+            { transform: `translate(${W + size}px, ${y}px) scaleX(-1)`, opacity: 0 },
+          ];
+          dur = rnd(2200, 3200);
+          break;
+        }
+        default: { // drop from above, bounce, then fade
+          const rot = rnd(-35, 35);
+          const floor = H - size - rnd(0, 20);
+          frames = [
+            { transform: `translate(${x}px, ${-size * 1.5}px) rotate(${-rot}deg)`, opacity: 0, easing: "cubic-bezier(.5,0,1,.6)" },
+            { transform: `translate(${x}px, ${floor}px) rotate(${rot}deg) scale(1.15, .85)`, opacity: 1, offset: 0.38, easing: "cubic-bezier(0,.4,.5,1)" },
+            { transform: `translate(${x}px, ${floor - 50}px) rotate(${rot / 2}deg) scale(.95, 1.05)`, offset: 0.55, easing: "cubic-bezier(.5,0,1,.6)" },
+            { transform: `translate(${x}px, ${floor}px) rotate(${rot}deg) scale(1.08, .92)`, offset: 0.7 },
+            { transform: `translate(${x}px, ${floor}px) rotate(${rot}deg) scale(1)`, opacity: 1, offset: 0.85 },
+            { transform: `translate(${x}px, ${floor + 10}px) rotate(${rot}deg) scale(.6)`, opacity: 0 },
+          ];
+        }
+      }
+      el.animate(frames, { duration: dur, delay, easing: fx.move === "drop" ? undefined : "ease-in-out", fill: "both" })
+        .onfinish = () => el.remove();
+    }
+    const icon = sec.querySelector(".menu-cat__icon");
+    icon?.animate([{ scale: 1 }, { scale: 1.45, rotate: "-12deg" }, { scale: 1 }], { duration: 600, easing: "cubic-bezier(.34,1.56,.64,1)" });
   }
 
   /* ---------------- reveal ---------------- */
@@ -218,7 +407,6 @@
      The customer spins the big wheel at the top of the page (no order needed).
      The won discount is saved and applies automatically once the cart reaches CONFIG.wheel.minOrder. */
   const WHEEL_COLORS = { 10: ["#0a0a0a", "#ffffff"], 20: ["#e21f26", "#ffffff"], 30: ["#ffffff", "#e21f26"], 50: ["#ffc21a", "#0a0a0a"] };
-  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const SPIN_MS = REDUCED ? 1800 : 7000;
   const BULBS = 16;
   let spinning = false;
@@ -331,64 +519,96 @@
     }
   }
 
+  // the wheel unlocks once the food in the cart reaches CONFIG.wheel.minOrder
+  const wheelUnlocked = () => subtotal() >= CONFIG.wheel.minOrder;
+
   function renderWheelTag() {
     const tag = $("#wheelTag");
     if (!tag) return;
-    tag.textContent = spinning ? t("wheel.spinning") : state.spin ? t("wheel.heroWon", { p: state.spin.pct }) : t("wheel.hero");
-    $(".wheel-tag").classList.toggle("is-won", !!state.spin && !spinning);
+    const min = fmt(CONFIG.wheel.minOrder);
+    tag.textContent = state.spin ? t("wheel.heroWon", { p: state.spin.pct })
+      : wheelUnlocked() ? t("wheel.heroReady") : t("wheel.heroLocked", { min });
+    const box = $(".wheel-tag");
+    box.classList.toggle("is-won", !!state.spin);
+    box.classList.toggle("is-ready", !state.spin && wheelUnlocked());
   }
 
-  // put the hero wheel in its resting state: slow idle turn, or stopped on the won discount
+  // the wheel in the window: slow idle turn, or stopped on the won discount
   function restWheel() {
-    const w = $("#wheelSpin");
+    const w = $("#mWheelSpin");
+    if (spinning) return;
     w.getAnimations().forEach((a) => a.cancel());
     w.classList.toggle("is-idle", !state.spin);
     w.style.transform = state.spin ? `rotate(${angleFor(state.spin.pct)}deg)` : "";
-    $("#heroWheel").classList.toggle("is-won", !!state.spin);
+    $("#mWheel").classList.toggle("is-won", !!state.spin);
     renderWheelTag();
   }
 
+  // window modes: locked (order too small), ready (can spin), result (already won)
   function renderWheelModal() {
-    if (!state.spin) return;
+    if (spinning) return;
     const sub = subtotal();
     const min = CONFIG.wheel.minOrder;
-    const ready = sub >= min;
-    $("#wheelInfo").innerHTML = `<p class="wheel__text">${t("wheel.yourDisc")}</p>
-      <p class="wheel__won">−${state.spin.pct}%</p>
-      <p class="wheel__text">${ready ? t("wheel.wonSub") : t("wheel.wonLater", { min: fmt(min), x: fmt(sub) })}</p>`;
     const btn = $("#spinBtn");
-    btn.textContent = ready ? t("wheel.checkout") : t("wheel.toMenu");
-    btn.dataset.action = ready ? "checkout" : "menu";
+    const title = $("#wheelTitle");
     $("#wheelTerms").textContent = t("wheel.terms", { min: fmt(min) });
+    $("#mWheel").classList.toggle("is-ready", !state.spin && sub >= min);
+    if (state.spin) {
+      const ready = sub >= min;
+      title.textContent = t("wheel.congrats");
+      $("#wheelInfo").innerHTML = `<p class="wheel__text">${t("wheel.yourDisc")}</p>
+        <p class="wheel__won">−${state.spin.pct}%</p>
+        <p class="wheel__text">${ready ? t("wheel.wonSub") : t("wheel.wonLater", { min: fmt(min), x: fmt(sub) })}</p>`;
+      btn.textContent = ready ? t("wheel.checkout") : t("wheel.toMenu");
+      btn.dataset.action = ready ? "checkout" : "menu";
+    } else if (sub >= min) {
+      title.textContent = t("wheel.readyTitle");
+      $("#wheelInfo").innerHTML = `<p class="wheel__text">${t("wheel.readyText", { min: fmt(min) })}</p>`;
+      btn.textContent = t("wheel.spin");
+      btn.dataset.action = "spin";
+    } else {
+      title.textContent = t("wheel.lockedTitle");
+      $("#wheelInfo").innerHTML = `<p class="wheel__text">${t("wheel.lockedText", { min: fmt(min), x: fmt(min - sub) })}</p>
+        <div class="wheel-meter"><i style="width:${Math.min(100, (sub / min) * 100)}%"></i></div>`;
+      btn.textContent = t("wheel.toMenu");
+      btn.dataset.action = "menu";
+    }
+    btn.disabled = false;
   }
 
-  function openResult() {
+  function openWheel() {
+    restWheel();
     renderWheelModal();
+    closeDrawer();
     openModal($("#wheelModal"));
   }
 
   function onResultBtn() {
     const action = $("#spinBtn").dataset.action;
+    if (action === "spin") { spin(); return; }
     closeAll();
     if (action === "checkout" && state.cart.length) { openCheckout(); return; }
     $("#menu").scrollIntoView({ behavior: "smooth" });
   }
 
-  // called by the wheel itself, the yellow tag and the button in the cart
+  // called by the hero teaser, its tag and the button in the cart
   function startSpin() {
     if (spinning) return;
-    if (state.spin) { openResult(); return; }
-    closeAll();
-    const box = $("#heroWheel");
-    const r = box.getBoundingClientRect();
-    if (r.top < 40 || r.bottom > window.innerHeight) {
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(spin, 700);
-    } else spin();
+    openWheel();
+  }
+
+  // the first time the cart reaches the minimum, the wheel is offered by itself (once per order)
+  let offerShown = store.get("bf_wheel_offer", false);
+  function maybeOfferWheel(prevSub) {
+    const min = CONFIG.wheel.minOrder;
+    if (state.spin || offerShown || prevSub >= min || subtotal() < min) return;
+    offerShown = true;
+    store.set("bf_wheel_offer", true);
+    setTimeout(() => { if (!$(".modal.is-open")) openWheel(); }, REDUCED ? 200 : 900);
   }
 
   function spin() {
-    if (spinning || state.spin) return;
+    if (spinning || state.spin || !wheelUnlocked()) return;
     spinning = true;
     sound("tick"); // unlocks audio on phones (needs a tap)
     const pct = pickPct();
@@ -396,9 +616,12 @@
     state.spin = { pct, at: Date.now() };
     store.set("bf_spin", state.spin);
 
-    const w = $("#wheelSpin");
-    const box = $("#heroWheel");
-    const pointer = $("#heroPointer");
+    const w = $("#mWheelSpin");
+    const box = $("#mWheel");
+    const pointer = $("#mPointer");
+    const btn = $("#spinBtn");
+    btn.disabled = true;
+    btn.textContent = t("wheel.spinning");
     const step = 360 / CONFIG.wheel.slices.length;
     const start = currentAngle(w);
     w.classList.remove("is-idle");
@@ -406,6 +629,7 @@
     const target = angleFor(pct, (Math.random() - 0.5) * step * 0.7);
     const end = start + 360 * (REDUCED ? 2 : 8) + ((((target - start) % 360) + 360) % 360);
 
+    box.classList.remove("is-ready");
     box.classList.add("is-spinning");
     renderWheelTag();
     const anim = w.animate([
@@ -440,23 +664,27 @@
       anim.cancel();
       box.classList.remove("is-spinning");
       box.classList.add("is-won");
-      renderWheelTag();
       sound("win");
       navigator.vibrate?.(80);
       confetti(box);
       const pop = $("#wheelPop");
       pop.textContent = `−${pct}%`;
       pop.classList.remove("is-show"); void pop.offsetWidth; pop.classList.add("is-show");
+      renderWheelTag();
       renderCart();
       if ($("#checkoutModal").classList.contains("is-open")) renderCheckoutSummary();
-      setTimeout(openResult, REDUCED ? 300 : 1500);
+      setTimeout(renderWheelModal, REDUCED ? 300 : 1400);
     };
   }
 
   function wheelBlock() {
     const sub = subtotal();
     const min = CONFIG.wheel.minOrder;
-    if (!state.spin) return `<button type="button" class="btn btn--block wheel-cta" data-wheel-spin>${t("wheel.cta")}</button>`;
+    if (!state.spin) {
+      return sub >= min
+        ? `<button type="button" class="btn btn--block wheel-cta" data-wheel-spin>${t("wheel.cta")}</button>`
+        : `<div class="wheel-hint">${t("wheel.hintUnlock", { x: fmt(min - sub) })}</div>`;
+    }
     return sub < min ? `<div class="wheel-hint">${t("wheel.hintKeep", { x: fmt(min - sub), p: state.spin.pct })}</div>` : "";
   }
 
@@ -506,10 +734,15 @@
     onCartChange();
   }
 
+  let lastSub = subtotal();
   function onCartChange() {
+    const prev = lastSub;
     saveCart();
     renderCart();
     refreshCardFoots();
+    renderWheelTag();
+    lastSub = subtotal();
+    maybeOfferWheel(prev);
   }
 
   function lineLabel(l) {
@@ -737,7 +970,7 @@
     else setError(form.address, "");
     if (form.when.value === "later") {
       const v = form.time.value;
-      ok = setError(form.time, v && v >= "10:00" && v <= "22:30" ? "" : t("co.badTime")) && ok;
+      ok = setError(form.time, v && v >= CONFIG.openTime && v <= CONFIG.lastOrderTime ? "" : t("co.badTime")) && ok;
     } else setError(form.time, "");
     if (!ok) form.querySelector(".has-error input, .has-error textarea")?.focus();
     return ok;
@@ -822,6 +1055,8 @@
     // the next order gets its own spin
     state.spin = null;
     store.set("bf_spin", null);
+    offerShown = false;
+    store.set("bf_wheel_offer", false);
     restWheel();
     form.comment.value = "";
     onCartChange();
@@ -833,10 +1068,11 @@
   function bind() {
     document.addEventListener("click", (e) => {
       if (e.target.closest('a[href^="tel:"]')) track("call");
-      const el = e.target.closest("[data-repeat],[data-wheel-spin],#spinBtn,[data-add],[data-open-item],[data-qty],[data-close],[data-cat],[data-lang],[data-m],#toCheckout,#cartBtn,#cartBar,#clearCart,#burger,[data-card]");
+      const el = e.target.closest("[data-repeat],[data-wheel-spin],#mWheel,#spinBtn,[data-add],[data-open-item],[data-qty],[data-close],[data-cat],[data-lang],[data-m],#toCheckout,#cartBtn,#cartBar,#clearCart,#burger,[data-card]");
       if (!el) return;
       if (el.matches("[data-repeat]")) { track("repeat"); repeatLast(); return; }
       if (el.matches("[data-wheel-spin]")) { startSpin(); return; }
+      if (el.id === "mWheel") { if ($("#spinBtn").dataset.action === "spin") spin(); return; }
       if (el.id === "spinBtn") { onResultBtn(); return; }
       if (el.matches("[data-card]") && e.target.closest(".stepper")) return;
 
@@ -909,6 +1145,7 @@
     const bar = $("#menuBar");
     const onScroll = () => {
       bar.classList.toggle("is-stuck", bar.getBoundingClientRect().top <= $(".header").offsetHeight + 1);
+      spyCats();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();

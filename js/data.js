@@ -23,8 +23,11 @@ const CONFIG = {
   goatcounter: "bombfood",
   address: { hy: "Դավիթ Բեկի 40/2, Երևան", ru: "Давид-Бек 40/2, Ереван", en: "40/2 Davit Bek St, Yerevan" },
   mapQuery: "Davit Bek 40/2, Yerevan, Armenia",
-  openHour: 10,
-  closeHour: 23,
+  // opening hours, Yerevan time ("HH:MM")
+  openTime: "10:00",
+  closeTime: "23:30",
+  // latest time a customer can pick for a pre-order ("later")
+  lastOrderTime: "23:00",
   timeZone: "Asia/Yerevan",
   currency: "֏",
   deliveryFee: 500,

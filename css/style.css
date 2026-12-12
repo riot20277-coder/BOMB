@@ -866,3 +866,90 @@ body { padding-top: var(--top-h); }
 .install img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
 .install b { display: block; font-size: 14px; }
 .install small { display: block; margin-top: 2px; font-size: 12px; opacity: .7; }
+
+/* ================= HOW TO ORDER (now right under the hero) ================= */
+.delivery--top { padding: 72px 0 40px; }
+.delivery--top .section__head { margin-bottom: 28px; }
+@media (max-width: 720px) { .delivery--top { padding: 54px 0 24px; } }
+
+/* ================= ONE-PAGE MENU: a section per category ================= */
+.menu-cat { position: relative; padding-top: 34px; }
+.menu-cat + .menu-cat { margin-top: 26px; }
+.menu-cat__head { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+.menu-cat__icon {
+  width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 18px; font-size: 30px;
+  background: radial-gradient(circle at 35% 30%, #2a2a2a, #141414); border: 1px solid var(--line);
+  box-shadow: 0 10px 30px -12px rgba(226, 31, 38, .6);
+}
+.menu-cat__title { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 3vw, 32px); font-weight: 800; text-transform: uppercase; line-height: 1.1; }
+.menu-cat__count { font-style: normal; font-size: 12px; font-weight: 800; min-width: 28px; height: 28px; padding: 0 9px; border-radius: 99px; display: grid; place-items: center; background: var(--red); color: #fff; }
+.menu-cat__head::after { content: ""; flex: 1; height: 2px; margin-left: 6px; background: linear-gradient(90deg, rgba(226, 31, 38, .7), transparent); transform-origin: left; transform: scaleX(0); transition: transform .9s var(--ease) .15s; }
+.menu-cat.is-in .menu-cat__head::after { transform: scaleX(1); }
+
+/* cards of a section wait until the section is on screen, then pop in one after another */
+.menu-cat .card { animation-play-state: paused; }
+.menu-cat.is-in .card { animation-play-state: running; }
+.menu-cat__head { opacity: 0; translate: -30px 0; transition: opacity .6s var(--ease), translate .6s var(--ease); }
+.menu-cat.is-in .menu-cat__head { opacity: 1; translate: 0 0; }
+
+/* idle motion of each category icon */
+.menu-cat__icon--spin { animation: spin 6s linear infinite; }
+.menu-cat__icon--wobble { animation: catWobble 2.4s ease-in-out infinite; }
+.menu-cat__icon--flame { animation: catFlame 1.3s ease-in-out infinite; }
+.menu-cat__icon--pulse { animation: catPulse 1.6s ease-in-out infinite; }
+.menu-cat__icon--tilt { animation: catTilt 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.menu-cat__icon--swim { animation: catSwim 2.2s ease-in-out infinite; }
+@keyframes catWobble { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg) translateY(-3px); } }
+@keyframes catFlame { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.08, 1.16) translateY(-2px); } }
+@keyframes catPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15) rotate(6deg); } }
+@keyframes catTilt { 0%, 60%, 100% { transform: rotate(0); } 75% { transform: rotate(-22deg); } 88% { transform: rotate(6deg); } }
+@keyframes catSwim { 0%, 100% { transform: translateX(-4px) rotate(-6deg); } 50% { transform: translateX(4px) rotate(6deg); } }
+
+/* layer where the food flies (above the section title and first row of cards, never catches taps) */
+.food-fx { position: absolute; left: -16px; right: -16px; top: 0; height: 230px; overflow: hidden; pointer-events: none; z-index: 3; }
+.food-fx i {
+  position: absolute; left: 0; top: 0; font-style: normal; line-height: 1; will-change: transform, opacity;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .55));
+}
+.menu__grid--search { padding-top: 10px; }
+
+/* ================= WHEEL: teaser in the hero, real spin in the window ================= */
+.hero__wheel .wheel.is-idle { animation-duration: 9s; }
+.hero__wheel .wheel__lights i { animation-duration: .7s; }
+.hero__wheel .wheel__lights i:nth-child(even) { animation-delay: .35s; }
+.wheel-tag.is-ready { background: #22c55e; color: #0a0a0a; animation: tagPulse .9s ease-in-out infinite; }
+
+.modal__box--wheel { max-width: 440px; }
+.wheel-stage { position: relative; width: min(300px, 74vw); aspect-ratio: 1; margin: 6px auto 18px; }
+.wheel-box {
+  position: absolute; inset: 22px 0 0; margin: 0 auto; width: calc(100% - 22px); aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  padding: 0; border: 6px solid #0a0a0a; background: #0a0a0a; cursor: default;
+  box-shadow: 0 0 0 4px #ffc21a, 0 20px 50px rgba(0, 0, 0, .6); transition: box-shadow .4s var(--ease);
+}
+.wheel-box .wheel { position: absolute; inset: 0; }
+.wheel-box .wheel.is-idle { animation-duration: 14s; }
+.wheel-box.is-ready { cursor: pointer; animation: wheelGlow .7s ease-in-out infinite alternate; }
+.wheel-box.is-spinning { animation: wheelGlow .35s ease-in-out infinite alternate; }
+.wheel-box.is-spinning .wheel__lights i { animation-duration: .24s; }
+.wheel-box.is-spinning .wheel__hub { animation: hubShake .18s linear infinite; }
+.wheel-box .wheel__hub { font-size: 26px; border-width: 4px; }
+.wheel-stage__pointer { top: 4px; }
+.wheel-stage .wheel-pop { font-size: 52px; }
+.wheel-meter { height: 8px; margin: 14px auto 0; max-width: 280px; border-radius: 99px; background: #2a2a2a; overflow: hidden; }
+.wheel-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--red), #ffc21a); transition: width .5s var(--ease); }
+#spinBtn:disabled { opacity: .7; cursor: default; }
+
+/* ================= "ABOUT US" PAGE ================= */
+.nav a.is-current { color: #fff; background: rgba(226, 31, 38, .9); }
+.about--page { padding-top: calc(var(--top-h) + 70px); }
+.page-about .about__media, .page-about .about__text, .page-about .about-cta__inner { opacity: 0; translate: 0 40px; transition: opacity .8s var(--ease), translate .8s var(--ease); }
+.page-about .about__text { transition-delay: .15s; }
+.page-about .about__media.is-in, .page-about .about__text.is-in, .page-about .about-cta__inner.is-in { opacity: 1; translate: 0 0; }
+.about-cta { text-align: center; background: radial-gradient(700px 300px at 50% 100%, rgba(226, 31, 38, .22), transparent 70%); }
+.about-cta__inner { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.about-cta .section__title .red { color: var(--red); }
+.about-cta .hero__cta { justify-content: center; margin: 0; }
+.about-cta .hero__facts { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .page-about .about__media, .page-about .about__text, .page-about .about-cta__inner { opacity: 1; translate: 0 0; }
+}

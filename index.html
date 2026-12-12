@@ -6,7 +6,7 @@
   <title>Bomb Food Երևան — շաուրմա, պիցցա, խաչապուրի, առաքում | Шаурма Ереван</title>
   <link rel="canonical" href="https://bombfood-yerevan.netlify.app/">
   <meta name="robots" content="index, follow">
-  <meta name="description" content="Bomb Food — արագ և համեղ սննդի կետ Երևանում։ Պիցցա, շաուրմա, խաչապուրի, լահմաջո, խորոված։ Դավիթ Բեկի 40/2 · 10:00–23:00 · 044 855 855 · Առաքում">
+  <meta name="description" content="Bomb Food — արագ և համեղ սննդի կետ Երևանում։ Պիցցա, շաուրմա, խաչապուրի, լահմաջո, խորոված։ Դավիթ Բեկի 40/2 · 10:00–23:30 · 044 855 855 · Առաքում">
   <meta name="theme-color" content="#0b0b0b">
   <!-- "add to home screen" app icon -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -30,7 +30,7 @@
     "telephone": "+37444855855",
     "servesCuisine": ["Shawarma", "Pizza", "Khachapuri", "Lahmajo", "Khorovats"],
     "address": { "@type": "PostalAddress", "streetAddress": "Davit Bek 40/2", "addressLocality": "Yerevan", "addressCountry": "AM" },
-    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "10:00", "closes": "23:00" }],
+    "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "10:00", "closes": "23:30" }],
     "sameAs": ["https://www.instagram.com/bombfood.am/"]
   }
   </script>
@@ -67,9 +67,9 @@
       </a>
 
       <nav class="nav" id="nav">
-        <a href="#menu" data-i18n="nav.menu">Մենյու</a>
-        <a href="#about" data-i18n="nav.about">Մեր մասին</a>
         <a href="#delivery" data-i18n="nav.delivery">Առաքում</a>
+        <a href="#menu" data-i18n="nav.menu">Մենյու</a>
+        <a href="about.html" data-i18n="nav.about">Մեր մասին</a>
         <a href="#contacts" data-i18n="nav.contacts">Կոնտակտներ</a>
       </nav>
 
@@ -107,7 +107,7 @@
             <a class="btn btn--ghost btn--lg" id="heroCall"><span data-i18n="hero.call">Զանգահարել</span> · <span class="js-phone"></span></a>
           </div>
           <ul class="hero__facts">
-            <li><b>10:00–23:00</b><span data-i18n="info.hours"></span></li>
+            <li><b>10:00–23:30</b><span data-i18n="info.hours"></span></li>
             <li><b>🛵</b><span data-i18n="info.delivery"></span></li>
             <li><b>📍</b><span class="js-address"></span></li>
           </ul>
@@ -115,13 +115,13 @@
 
         <div class="hero__visual">
           <div class="burst" aria-hidden="true"></div>
+          <!-- teaser: turns like a GIF; the real spin opens in a window once the order reaches CONFIG.wheel.minOrder -->
           <button class="hero__plate hero__wheel" id="heroWheel" data-wheel-spin aria-label="Wheel of Fortune">
-            <div class="wheel" id="wheelSpin" data-wheel></div>
+            <div class="wheel is-idle" data-wheel></div>
             <div class="wheel__lights" data-lights aria-hidden="true"></div>
             <span class="wheel__hub">💣</span>
           </button>
-          <i class="hero__pointer" id="heroPointer" aria-hidden="true"></i>
-          <div class="wheel-pop" id="wheelPop" aria-hidden="true"></div>
+          <i class="hero__pointer" aria-hidden="true"></i>
           <button class="wheel-tag" data-wheel-spin><span id="wheelTag"></span></button>
           <!-- shawarma meat: first frame of Bomb Food's pinned Instagram reel (26 Nov 2026) -->
           <figure class="hero__card hero__card--2"><img src="images/shawarma-meat.jpg" alt="Shawarma" style="object-position:50% 40%"></figure>
@@ -131,6 +131,26 @@
 
     <!-- ================= MARQUEE ================= -->
     <div class="marquee" aria-hidden="true"><div class="marquee__track" id="marquee"></div></div>
+
+    <!-- ================= DELIVERY ================= -->
+    <section class="section delivery delivery--top" id="delivery">
+      <div class="container">
+        <div class="section__head">
+          <p class="kicker" data-i18n="delivery.kicker">Առաքում</p>
+          <h2 class="section__title" data-i18n="delivery.title"></h2>
+        </div>
+        <div class="steps">
+          <div class="step"><i>1</i><b data-i18n="delivery.s1t"></b><p data-i18n="delivery.s1d"></p></div>
+          <div class="step"><i>2</i><b data-i18n="delivery.s2t"></b><p data-i18n="delivery.s2d"></p></div>
+          <div class="step"><i>3</i><b data-i18n="delivery.s3t"></b><p data-i18n="delivery.s3d"></p></div>
+        </div>
+        <div class="delivery__terms" id="deliveryTerms"></div>
+        <div class="delivery__cta">
+          <a href="#menu" class="btn btn--red btn--lg" data-i18n="hero.order">Պատվիրել հիմա</a>
+          <a class="btn btn--ghost btn--lg" id="yandexBtn" target="_blank" rel="noopener" hidden>Yandex Eats ↗</a>
+        </div>
+      </div>
+    </section>
 
     <!-- ================= MENU ================= -->
     <section class="section menu" id="menu">
@@ -153,47 +173,6 @@
 
       <div class="container" id="repeatBox" hidden></div>
       <div class="container" id="menuList"></div>
-    </section>
-
-    <!-- ================= ABOUT ================= -->
-    <section class="section about" id="about">
-      <div class="container about__inner">
-        <div class="about__media">
-          <img src="images/signboard.jpg" alt="Bomb Food storefront" class="about__img about__img--a">
-          <img src="images/kebab.jpg" alt="Kebab" class="about__img about__img--b">
-          <span class="about__badge" data-i18n="about.badge"></span>
-        </div>
-        <div class="about__text">
-          <p class="kicker kicker--red" data-i18n="about.kicker">Մեր մասին</p>
-          <h2 class="section__title section__title--dark" data-i18n="about.title"></h2>
-          <p class="about__lead" data-i18n="about.text"></p>
-          <div class="features">
-            <div class="feature"><span>🍕</span><b data-i18n="about.f1t"></b><small data-i18n="about.f1d"></small></div>
-            <div class="feature"><span>🔥</span><b data-i18n="about.f2t"></b><small data-i18n="about.f2d"></small></div>
-            <div class="feature"><span>🛵</span><b data-i18n="about.f3t"></b><small data-i18n="about.f3d"></small></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= DELIVERY ================= -->
-    <section class="section delivery" id="delivery">
-      <div class="container">
-        <div class="section__head">
-          <p class="kicker" data-i18n="delivery.kicker">Առաքում</p>
-          <h2 class="section__title" data-i18n="delivery.title"></h2>
-        </div>
-        <div class="steps">
-          <div class="step"><i>1</i><b data-i18n="delivery.s1t"></b><p data-i18n="delivery.s1d"></p></div>
-          <div class="step"><i>2</i><b data-i18n="delivery.s2t"></b><p data-i18n="delivery.s2d"></p></div>
-          <div class="step"><i>3</i><b data-i18n="delivery.s3t"></b><p data-i18n="delivery.s3d"></p></div>
-        </div>
-        <div class="delivery__terms" id="deliveryTerms"></div>
-        <div class="delivery__cta">
-          <a href="#menu" class="btn btn--red btn--lg" data-i18n="hero.order">Պատվիրել հիմա</a>
-          <a class="btn btn--ghost btn--lg" id="yandexBtn" target="_blank" rel="noopener" hidden>Yandex Eats ↗</a>
-        </div>
-      </div>
     </section>
 
     <!-- ================= GALLERY ================= -->
@@ -263,7 +242,7 @@
     <div class="container footer__inner">
       <svg class="footer__logo"><use href="#logo"/></svg>
       <p class="footer__slogan" data-i18n="footer.slogan"></p>
-      <p class="footer__meta"><span class="js-address"></span> · <a class="js-tel js-phone"></a> · 10:00–23:00</p>
+      <p class="footer__meta"><span class="js-address"></span> · <a class="js-tel js-phone"></a> · 10:00–23:30</p>
       <p class="footer__copy">© <span id="year"></span> Bomb Food. <span data-i18n="footer.rights"></span></p>
       <p class="footer__credit">
         <span data-i18n="footer.madeBy"></span>
@@ -326,7 +305,7 @@
               <label><input type="radio" name="when" value="asap" checked><span data-i18n="co.asap"></span></label>
               <label><input type="radio" name="when" value="later"><span data-i18n="co.later"></span></label>
             </div>
-            <input type="time" id="fTime" name="time" min="10:00" max="22:30" step="900" hidden><small></small>
+            <input type="time" id="fTime" name="time" min="10:00" max="23:00" step="900" hidden><small></small>
           </div>
           <div class="field">
             <label data-i18n="co.payment"></label>
@@ -375,8 +354,16 @@
   <div class="modal" id="wheelModal" aria-hidden="true">
     <div class="modal__box modal__box--wheel">
       <button class="x" data-close aria-label="Close">✕</button>
-      <div class="wheel__party">🎉</div>
-      <h3 class="modal__title" data-i18n="wheel.congrats"></h3>
+      <div class="wheel-stage">
+        <button type="button" class="wheel-box" id="mWheel" aria-label="Wheel of Fortune">
+          <div class="wheel" id="mWheelSpin" data-wheel></div>
+          <div class="wheel__lights" data-lights aria-hidden="true"></div>
+          <span class="wheel__hub">💣</span>
+        </button>
+        <i class="hero__pointer wheel-stage__pointer" id="mPointer" aria-hidden="true"></i>
+        <div class="wheel-pop" id="wheelPop" aria-hidden="true"></div>
+      </div>
+      <h3 class="modal__title" id="wheelTitle"></h3>
       <div id="wheelInfo"></div>
       <button class="btn btn--red btn--lg btn--block" id="spinBtn"></button>
       <p class="wheel__terms" id="wheelTerms"></p>
