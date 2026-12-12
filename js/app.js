@@ -28,6 +28,10 @@
     }),
     type: "delivery",
     query: "",
+    // account (see auth.js): saved details and points balance of the logged-in customer
+    profile: null,
+    points: 0,
+    usePoints: false,
     cat: "popular",
     // wheel of fortune result for the current order: { pct, at } or null
     spin: (() => {
@@ -401,7 +405,15 @@
   const belowMin = () => state.type === "delivery" && subtotal() < CONFIG.minOrder;
   const discount = (sub = subtotal()) =>
     state.spin && sub >= CONFIG.wheel.minOrder ? Math.round((sub * state.spin.pct) / 100) : 0;
-  const grandTotal = (sub = subtotal()) => sub - discount(sub) + deliveryFee(sub);
+  /* ---------------- loyalty points (logged-in customers, see auth.js) ---------------- */
+  const Auth = window.BFAuth;
+  const loggedIn = () => !!Auth?.user;
+  // points the customer chose to use on this order
+  const pointsSpend = (sub = subtotal()) =>
+    state.usePoints && loggedIn() && state.points ? Auth.spendable(state.points, sub - discount(sub)) : 0;
+  // points this order will earn (on the food the customer actually pays for)
+  const pointsEarn = (sub = subtotal()) => (Auth ? Auth.earnFor(sub - discount(sub) - pointsSpend(sub)) : 0);
+  const grandTotal = (sub = subtotal()) => sub - discount(sub) - pointsSpend(sub) + deliveryFee(sub);
 
   /* ---------------- wheel of fortune ----------------
      The customer spins the big wheel at the top of the page (no order needed).
@@ -758,6 +770,7 @@
     return `<div class="totals">
       <div><span>${t("cart.subtotal")}</span><span>${fmt(sub)}</span></div>
       ${disc ? `<div class="totals__disc"><span>🎡 ${t("wheel.line", { p: state.spin.pct })}</span><span>−${fmt(disc)}</span></div>` : ""}
+      ${pointsSpend(sub) ? `<div class="totals__pts"><span>⭐ ${t("pts.line")}</span><span>−${fmt(pointsSpend(sub))}</span></div>` : ""}
       ${state.type === "delivery" ? `<div><span>${t("cart.delivery")}</span><span>${fee ? fmt(fee) : t("cart.free")}</span></div>` : ""}
       <div class="total"><span>${t("cart.total")}</span><span>${fmt(grandTotal(sub))}</span></div>
     </div>`;
@@ -921,7 +934,8 @@
   const form = $("#checkoutForm");
 
   function openCheckout() {
-    const saved = store.get("bf_customer", {});
+    const saved = { ...store.get("bf_customer", {}), ...(state.profile || {}) };
+    if (loggedIn()) saved.phone = Auth.prettyPhone(Auth.user.phone);
     ["name", "phone", "address"].forEach((k) => { if (saved[k] && !form[k].value) form[k].value = saved[k]; });
     form.querySelector(`input[name=type][value=${state.type}]`).checked = true;
     syncCheckoutForm();
@@ -941,12 +955,24 @@
     renderCart();
   }
 
+  function pointsBox() {
+    if (!Auth?.available || !CONFIG.loyalty?.enabled || !state.cart.length) return "";
+    const sub = subtotal();
+    if (!loggedIn()) {
+      const n = Auth.earnFor(sub - discount(sub));
+      return n ? `<div class="pts-box">⭐ <a href="login.html">${t("pts.login", { n })}</a></div>` : "";
+    }
+    const can = state.points ? Auth.spendable(state.points, sub - discount(sub)) : 0;
+    const use = can ? `<label class="consent"><input type="checkbox" id="usePoints" ${state.usePoints ? "checked" : ""}><i></i><span>${t("pts.use", { n: can })}</span></label>` : "";
+    return `<div class="pts-box">${use}⭐ ${t("pts.earn", { n: pointsEarn(sub) })}</div>`;
+  }
+
   function renderCheckoutSummary() {
     $("#coLines").innerHTML = state.cart.map((l) => {
       const { name, opt } = lineLabel(l);
       return `<div class="co-line"><span>${l.qty} × ${name}${opt ? ` (${opt})` : ""}</span><span>${fmt(priceOf(ITEMS[l.id], l.opt) * l.qty)}</span></div>`;
     }).join("");
-    $("#coTotals").innerHTML = wheelBlock() + totalsHTML() + (belowMin() ? `<p class="err" style="margin:10px 0 0">${t("cart.minErr", { x: fmt(CONFIG.minOrder) })}</p>` : "");
+    $("#coTotals").innerHTML = wheelBlock() + pointsBox() + totalsHTML() + (belowMin() ? `<p class="err" style="margin:10px 0 0">${t("cart.minErr", { x: fmt(CONFIG.minOrder) })}</p>` : "");
     $("#placeBtn").disabled = belowMin() || !state.cart.length;
     $("#placeBtn").textContent = `${t("co.place")} · ${fmt(grandTotal())}`;
   }
@@ -995,7 +1021,10 @@
         const { name, opt } = lineLabel(l);
         return { id: l.id, option: l.opt, name, optionLabel: opt, qty: l.qty, price: priceOf(ITEMS[l.id], l.opt) };
       }),
-      subtotal: sub, discountPct: disc ? state.spin.pct : 0, discount: disc, delivery: fee, total: sub - disc + fee,
+      subtotal: sub, discountPct: disc ? state.spin.pct : 0, discount: disc,
+      pointsSpent: pointsSpend(sub), pointsEarned: loggedIn() ? pointsEarn(sub) : 0,
+      account: loggedIn() ? Auth.user.phone : "",
+      delivery: fee, total: grandTotal(sub),
     };
   }
 
@@ -1017,10 +1046,27 @@
       "",
       `${t("cart.subtotal")}: ${fmt(o.subtotal)}`,
       o.discount ? `🎡 ${t("wheel.line", { p: o.discountPct })}: −${fmt(o.discount)}` : null,
+      o.pointsSpent ? `⭐ ${t("pts.line")}: −${fmt(o.pointsSpent)}` : null,
       o.type !== "delivery" ? null : `${t("cart.delivery")}: ${o.delivery ? fmt(o.delivery) : t("cart.free")}`,
       `*${t("cart.total")}: ${fmt(o.total)}*`,
+      o.account ? `\n👤 ${t("pts.account")}: ${o.account}${o.pointsEarned ? ` · ⭐ +${o.pointsEarned}` : ""}` : null,
     ];
     return rows.filter((r) => r !== null).join("\n");
+  }
+
+  // order history + points + details in the customer's account
+  async function saveToAccount(o) {
+    try {
+      await Auth.addOrder({
+        number: o.number, at: Date.now(), type: o.type, total: o.total,
+        items: state.cart.map(({ id, opt, qty }) => ({ id, opt: opt || null, qty, name: L(ITEMS[id].name) })),
+        earned: o.pointsEarned, spent: o.pointsSpent,
+      });
+      const p = { name: o.name, address: o.address || state.profile?.address || "" };
+      await Auth.saveProfile(p);
+      state.profile = { ...state.profile, ...p };
+    } catch (e) { console.warn("Could not save the order to the account", e); }
+    loadAccount();
   }
 
   async function submitOrder(e) {
@@ -1051,6 +1097,8 @@
 
     store.set("bf_last", { at: Date.now(), items: state.cart.map(({ id, opt, qty }) => ({ id, opt, qty })) });
     track("order");
+    if (loggedIn()) saveToAccount(order);
+    state.usePoints = false;
     state.cart = [];
     // the next order gets its own spin
     state.spin = null;
@@ -1134,7 +1182,10 @@
       }, 150);
     });
 
-    form.addEventListener("change", (e) => { if (["type", "when"].includes(e.target.name)) syncCheckoutForm(); });
+    form.addEventListener("change", (e) => {
+      if (["type", "when"].includes(e.target.name)) syncCheckoutForm();
+      if (e.target.id === "usePoints") { state.usePoints = e.target.checked; renderCheckoutSummary(); renderCart(); }
+    });
     form.addEventListener("input", (e) => {
       if (e.target.closest(".field.has-error")) setError(e.target, "");
       if (e.target.name === "phone") e.target.value = e.target.value.replace(/[^\d+\s()-]/g, "");
@@ -1235,9 +1286,31 @@
     installEvt = null;
   });
   window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; });
+  /* ---------------- account ---------------- */
+  async function loadAccount() {
+    const btn = $("#accountBtn");
+    btn?.classList.toggle("is-in", loggedIn());
+    btn?.setAttribute("aria-label", loggedIn() ? t("nav.myAccount") : t("nav.account"));
+    if (!loggedIn()) { state.profile = null; state.points = 0; state.usePoints = false; }
+    else {
+      try {
+        const [profile, orders] = await Promise.all([Auth.getProfile(), Auth.listOrders()]);
+        state.profile = profile;
+        state.points = Auth.balanceOf(orders);
+      } catch (e) { console.warn(e); }
+    }
+    renderCart();
+    if ($("#checkoutModal").classList.contains("is-open")) renderCheckoutSummary();
+  }
+  if (Auth) { Auth.onChange(loadAccount); Auth.ready.then(loadAccount); }
+
   initStatic();
   bind();
   applyI18n();
   initMotion();
+  if (location.hash === "#cart") {
+    history.replaceState(null, "", location.pathname);
+    if (state.cart.length) setTimeout(openDrawer, 300);
+  }
   setInterval(renderStatus, 60 * 1000);
 })();

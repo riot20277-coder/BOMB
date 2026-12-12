@@ -33,6 +33,18 @@ const CONFIG = {
   deliveryFee: 500,
   freeDeliveryFrom: 8000,
   minOrder: 2000,
+  // Customer accounts (login with phone + SMS code). Paste the Firebase web config here — see FIREBASE_SETUP.md.
+  // Empty = DEMO mode: no SMS is sent, the code is 123456 and accounts live only in that browser.
+  firebase: null,
+  // e.g. firebase: { apiKey: "…", authDomain: "bombfood-xxxx.firebaseapp.com", projectId: "bombfood-xxxx", appId: "…" },
+
+  // Loyalty points for logged-in customers (1 point = 1 ֏). To confirm with Bomb Food.
+  loyalty: {
+    enabled: true,
+    percent: 5,      // points earned = 5% of the food total of each order
+    minRedeem: 500,  // points can be used once the balance is at least this
+    maxShare: 30,    // points can pay for at most 30% of an order's food
+  },
   // Wheel of Fortune: customers with an order from minOrder can spin once per order.
   // slices = the 8 sectors around the wheel; chances = how many times out of 100 each discount falls
   wheel: {

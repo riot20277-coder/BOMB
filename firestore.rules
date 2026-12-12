@@ -1,0 +1,27 @@
+rules_version = '2';
+// Bomb Food — who may read and write customer data (paste into Firebase console → Firestore → Rules)
+// Each customer can only see and change their own details and orders.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'address', 'phone', 'updatedAt'])
+        && request.resource.data.phone == request.auth.token.phone_number
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.address is string && request.resource.data.address.size() <= 200;
+
+      match /orders/{orderId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        // an order can be added but never edited afterwards
+        allow create: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['number', 'at', 'type', 'total', 'items', 'earned', 'spent'])
+          && request.resource.data.total is number && request.resource.data.total > 0
+          && request.resource.data.earned is int && request.resource.data.earned >= 0
+          && request.resource.data.earned <= request.resource.data.total * 0.2
+          && request.resource.data.spent is int && request.resource.data.spent >= 0
+          && request.resource.data.items is list && request.resource.data.items.size() <= 50;
+      }
+    }
+  }
+}
