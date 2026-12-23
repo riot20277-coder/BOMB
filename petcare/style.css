@@ -102,3 +102,5 @@ dialog form { padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
 #toast.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 370px) { #tabs button { font-size: .6rem; } }
+@media (max-width: 370px) { h1 { font-size: 1.3rem; } .head .btn { padding: 10px 12px; font-size: .9rem; } }
+.head .btn { flex: none; }
