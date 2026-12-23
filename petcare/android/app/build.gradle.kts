@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "am.petcare.petcare"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications needs Android 37 to compile against
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
